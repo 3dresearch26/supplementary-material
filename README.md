@@ -1,4 +1,3 @@
-
 # PosDoF: Constraining Positional Freedom for Compact 3D Gaussian Splatting from Sparse Views
 
 ![Conference](https://img.shields.io/badge/ACM-MMSys%202027-173651)
@@ -46,19 +45,27 @@ Three complementary evaluation pathways are considered.
 | Pretrained model evaluation | Render existing Gaussian representations and independently evaluate reconstruction quality. | Yes, for rendering |
 | Full reproduction | Train and evaluate the proposed framework using the original experimental configurations and camera partitions. | Yes |
 
-The artifact is being prepared to support these pathways through the original implementation, fixed image partitions, prepared scene representations, pretrained models, experimental configurations, and quantitative evaluation outputs.
-
-The implementation and original image dataset are currently available. Additional experimental assets will be included in the finalized artifact release.
+The repository currently provides the implementation, original image dataset, fixed RedRoom camera partitions and metadata for 70 experimental runs (40 main experiments and 30 DTU experiments). Prepared scenes and selected pretrained representations are pending separate release. Full reproduction and pretrained evaluation remain subject to availability of those assets and validation of the reproduction commands.
 
 ## Repository Structure
 
 ```text
 supplementary-material/
 ├── code/
-│   ├── PosDoF/       # Surface-constrained Gaussian optimisation
-│   └── Coverage/     # PosDoF with coverage-aware insertion
-├── examples/         # Supplementary examples
-├── scripts/          # Supporting scripts
+│   ├── PosDoF/
+│   └── Coverage/
+├── scripts/
+├── configs/
+├── splits/
+│   └── RedRoom/
+├── results/
+│   ├── indoor/
+│   ├── synthetic/
+│   ├── sparse_views/
+│   ├── ablations/
+│   ├── dtu/
+│   ├── summary.csv
+│   └── summary.json
 ├── LICENSE
 └── README.md
 ```
@@ -329,7 +336,9 @@ The experiments use a 7,000-iteration training schedule.
 | Training iterations | 7,000 |
 | Evaluation iteration | 7,000 |
 | Model-saving iteration | 7,000 |
-| Resolution argument | `1` |
+| Indoor training resolution argument | `8` |
+| Synthetic training resolution argument | `1` |
+| Sparse-view and positional ablation training resolution argument | `8` |
 | Total virtual views parameter | `240` |
 | Training-view count | Scene-dependent |
 | Evaluation mode | Enabled |
@@ -351,6 +360,7 @@ SCENE=/path/to/prepared/RedRoom
 MODEL=/path/to/output/RedRoom_PosDoF
 CKPT=/path/to/foundationstereo_checkpoint
 N=58
+R=8
 ```
 
 Train the model using:
@@ -359,7 +369,7 @@ Train the model using:
 python -u train.py \
     -s "$SCENE" \
     -m "$MODEL" \
-    -r 1 \
+    -r "$R" \
     --eval \
     --n_views "$N" \
     --iterations 7000 \
@@ -368,6 +378,8 @@ python -u train.py \
     --total_virtual_num 240 \
     --foundation_stereo_ckpt "$CKPT"
 ```
+
+Use `R=8` for indoor and sparse-view experiments and `R=1` for synthetic experiments. The recorded per-run configurations in `results/` take precedence over draft configuration templates and supporting scripts, which are pending validation.
 
 ### Scene-Specific Training Views
 
@@ -401,13 +413,13 @@ The complete model directory should be retained when reproducing the rendering a
 
 ## Rendering
 
-Render the trained representation using the corresponding prepared scene and model directory:
+Render the trained representation using the corresponding prepared scene and model directory. Set `RENDER_R` to the original evaluation resolution argument before executing the command. The recorded training resolution is verified, but the original rendering argument is not yet independently confirmed; the rendering commands below are templates rather than validated exact reproduction commands.
 
 ```bash
 python -u render.py \
     -s "$SCENE" \
     -m "$MODEL" \
-    -r 1 \
+    -r "$RENDER_R" \
     --eval \
     --n_views "$N" \
     --iteration 7000 \
@@ -439,6 +451,21 @@ The evaluation pipeline reports the following image-quality metrics:
 
 The metric implementation provided with the artifact should be used to maintain consistency with the reported experiments.
 
+### Original Experimental Results
+
+| Experiment | Runs | Results |
+|:---|---:|:---|
+| Indoor | 15 | [Results](results/indoor/) |
+| Synthetic | 15 | [Results](results/synthetic/) |
+| Sparse views | 9 | [Results](results/sparse_views/) |
+| Positional ablation | 1 | [Results](results/ablations/) |
+| DTU | 30 | [Results](results/dtu/) |
+| **Total** | **70** | |
+
+The 58-view RedRoom runs are included in the indoor group. Aggregate summaries are available as [main CSV](results/summary.csv), [main JSON](results/summary.json), [DTU CSV](results/dtu/summary.csv), and [DTU JSON](results/dtu/summary.json).
+
+Each run includes `results.json` (aggregate metrics), `per_view.json` (per-view metrics), `cameras.json` (camera parameters), `config.json` (recorded configuration with identifying paths replaced by placeholders), and `representation.json` (Gaussian count and exact PLY size). Numerical measurements retain their original precision. These metadata files permit CPU-only inspection and calculation of comparative statistics; independent rendering and metric recomputation require the corresponding reconstruction assets.
+
 ### Representation Size
 
 Representation compactness is evaluated using the final Gaussian population and the exported PLY representation.
@@ -453,29 +480,29 @@ For a conventional Gaussian PLY representation, the vertex count corresponds to 
 
 The Gaussian-count reduction relative to a reference method is computed as:
 
-$$
+```math
 R_G =
 100
 \left(
 1-\frac{G_{\mathrm{PosDoF}}}
 {G_{\mathrm{reference}}}
 \right),
-$$
+```
 
-where $G_{\mathrm{PosDoF}}$ and $G_{\mathrm{reference}}$ denote the Gaussian counts of PosDoF and the corresponding reference method, respectively.
+where $`G_{\mathrm{PosDoF}}`$ and $`G_{\mathrm{reference}}`$ denote the Gaussian counts of PosDoF and the corresponding reference method, respectively.
 
 Similarly, the relative reduction in exported representation size can be computed as:
 
-$$
+```math
 R_B =
 100
 \left(
 1-\frac{B_{\mathrm{PosDoF}}}
 {B_{\mathrm{reference}}}
 \right),
-$$
+```
 
-where $B$ denotes the exported representation size in bytes.
+where $`B`$ denotes the exported representation size in bytes.
 
 Gaussian counts and exported file sizes are distinct measurements and should not be used interchangeably when comparing methods with different representation formats.
 
@@ -498,9 +525,10 @@ SCENE=/path/to/prepared_scene
 MODEL=/path/to/coverage_output_model
 CKPT=/path/to/foundationstereo_checkpoint
 N=58
+R=8
 ```
 
-Set `N` according to the selected scene.
+Set `N` according to the selected scene and `R=8` for indoor experiments or `R=1` for synthetic experiments. Set `RENDER_R` separately as described in the Rendering section.
 
 ### Training
 
@@ -508,7 +536,7 @@ Set `N` according to the selected scene.
 python -u train.py \
     -s "$SCENE" \
     -m "$MODEL" \
-    -r 1 \
+    -r "$R" \
     --eval \
     --n_views "$N" \
     --iterations 7000 \
@@ -524,7 +552,7 @@ python -u train.py \
 python -u render.py \
     -s "$SCENE" \
     -m "$MODEL" \
-    -r 1 \
+    -r "$RENDER_R" \
     --eval \
     --n_views "$N" \
     --iteration 7000 \
@@ -568,7 +596,17 @@ The exact training-view selection and corresponding scene-preparation protocol m
 
 The held-out test images remain excluded from MVS reconstruction and training at every density.
 
-The original camera split files and corresponding experimental configurations will be included in the finalized artifact release.
+The original camera partitions are available in [`splits/RedRoom/`](splits/RedRoom/):
+
+| Configuration | Partition |
+|:---|:---|
+| RedRoom-12 | [train_12.txt](splits/RedRoom/train_12.txt) |
+| RedRoom-24 | [train_24.txt](splits/RedRoom/train_24.txt) |
+| RedRoom-36 | [train_36.txt](splits/RedRoom/train_36.txt) |
+| RedRoom-58 | [train_58.txt](splits/RedRoom/train_58.txt) |
+| Fixed test views | [test_fixed.txt](splits/RedRoom/test_fixed.txt) |
+
+The measurements are available in [sparse-view results](results/sparse_views/) and [indoor results](results/indoor/) (58 views).
 
 ## DTU Evaluation
 
@@ -585,7 +623,15 @@ Accordingly, DTU image-quality measurements correspond to reconstruction/input-v
 | Independent held-out test views | Not available |
 | Image-quality evaluation | Reconstruction/input-view quality |
 
-The prepared DTU configurations and associated experimental outputs will be included in the finalized artifact release, subject to the applicable dataset redistribution conditions.
+The [DTU results](results/dtu/) contain metadata for 15 SparseSurf and 15 PosDoF reconstructions.
+
+| Method | Total Gaussian count |
+|:---|---:|
+| SparseSurf | 19,645,761 |
+| PosDoF | 16,905,305 |
+| **Aggregate reduction** | **13.95%** |
+
+See the [CSV summary](results/dtu/summary.csv) and [JSON summary](results/dtu/summary.json). Prepared DTU scene assets remain subject to applicable redistribution conditions.
 
 ## Experimental Protocol
 
@@ -609,36 +655,29 @@ For comparisons involving rendering throughput, the hardware, software environme
 
 ## Experimental Assets
 
-The artifact distinguishes between lightweight implementation materials and larger experimental assets.
-
 | Component | Availability |
 |:---|:---|
-| PosDoF implementation | Available |
-| Coverage-aware implementation | Available |
-| Environment specifications | Available |
-| Original real-scene image dataset | Available |
-| Original synthetic-scene image dataset | Available |
-| Prepared COLMAP/MVS scenes | Planned for artifact release |
-| Exact sparse-view camera partitions | Planned for artifact release |
-| Pretrained Gaussian representations | Planned for artifact release |
-| Ablation configurations and outputs | Planned for artifact release |
-| Original quantitative measurements | Planned for artifact release |
-| Rendered evaluation images | Planned for artifact release |
-| DTU experimental configurations | Planned for artifact release |
+| PosDoF implementation | [Available](code/PosDoF/) |
+| Coverage-aware implementation | [Available](code/Coverage/) |
+| Supporting scripts | [Available; validation pending](scripts/) |
+| Configuration templates | [Available](configs/) |
+| Original indoor and synthetic images | [Available](https://github.com/3dresearch26/supplementary-material/releases/tag/dataset-v1) |
+| Exact RedRoom partitions | [Available](splits/RedRoom/) |
+| Original quantitative measurements and representation statistics | [Available](results/) |
+| Ablation metadata | [Available](results/ablations/) |
+| DTU metadata | [Available](results/dtu/) |
+| Prepared COLMAP/MVS scenes | Pending separate release |
+| Selected pretrained Gaussian representations | Pending separate release |
 
-The larger experimental assets will be distributed separately from the source-code repository to avoid unnecessary downloads.
-
-The finalized artifact will provide corresponding asset locations and instructions for selecting individual scenes, methods, and experimental configurations.
+Larger reconstruction assets will be distributed separately to support selective downloads by dataset, scene and method, subject to licensing. Third-party baseline implementations and trained models are not bundled separately.
 
 ## Reproducibility
 
-The artifact is being prepared to support verification at different computational requirements.
+The artifact supports metadata-based verification now; pretrained evaluation and full reproduction are pending the remaining assets and command validation.
 
 ### Result Verification
 
-The original quantitative measurements and representation statistics will allow verification of the reported comparisons without repeating GPU-based training.
-
-This pathway is intended to support inspection of the original measurements and verification of the reported aggregate statistics.
+The original measurements and representation statistics are available in [`results/`](results/). Reviewers can inspect aggregate and per-view metrics, Gaussian counts, PLY sizes, sparse-view comparisons, positional ablation results and DTU reconstruction results without a GPU. This verifies reported statistics from stored measurements, rather than independently recomputing image-quality metrics.
 
 ### Pretrained Model Evaluation
 
@@ -648,7 +687,7 @@ The original camera configurations and evaluation implementation should be retai
 
 ### Full Experimental Reproduction
 
-The complete training, rendering, and evaluation pipeline can be executed using the original prepared scenes, camera partitions, and experimental configurations.
+Full reproduction requires the corresponding prepared scenes, camera partitions, checkpoint and experimental configurations. The commands and supporting scripts are pending end-to-end validation.
 
 The principal workflow is:
 
