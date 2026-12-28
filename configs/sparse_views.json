@@ -1,0 +1,74 @@
+
+{
+  "experiment": "Sparse-view sensitivity analysis",
+  "scene": "RedRoom",
+  "methods": [
+    "SparseSurf",
+    "PosDoF"
+  ],
+  "camera_configurations": [
+    {
+      "training_views": 12,
+      "test_views": 3,
+      "training_split": "splits/RedRoom/train_12.txt"
+    },
+    {
+      "training_views": 24,
+      "test_views": 3,
+      "training_split": "splits/RedRoom/train_24.txt"
+    },
+    {
+      "training_views": 36,
+      "test_views": 3,
+      "training_split": "splits/RedRoom/train_36.txt"
+    },
+    {
+      "training_views": 58,
+      "test_views": 3,
+      "training_split": "splits/RedRoom/train_58.txt"
+    }
+  ],
+  "training": {
+    "iterations": 7000,
+    "test_iterations": [7000],
+    "save_iterations": [7000],
+    "resolution": 1,
+    "eval": true,
+    "total_virtual_num": 240,
+    "foundation_stereo_checkpoint_required": true
+  },
+  "rendering": {
+    "iteration": 7000,
+    "resolution": 1,
+    "eval": true,
+    "render_depth": true
+  },
+  "data_protocol": {
+    "fixed_test_views": true,
+    "test_split": "splits/RedRoom/test_fixed.txt",
+    "test_views_excluded_from_training": true,
+    "test_views_excluded_from_mvs": true,
+    "test_views_excluded_from_surface_estimation": true,
+    "identical_camera_partitions_across_methods": true
+  },
+  "evaluation": {
+    "protocol": "Fixed held-out views",
+    "metrics": [
+      "PSNR",
+      "SSIM",
+      "LPIPS",
+      "AVGE"
+    ],
+    "representation_statistics": [
+      "Gaussian count",
+      "PLY file size"
+    ],
+    "comparison": "Matched training-view configurations"
+  },
+  "representation": {
+    "format": "PLY",
+    "output": "point_cloud/iteration_7000/point_cloud.ply",
+    "post_training_pruning": false,
+    "post_training_compression": false
+  }
+}
