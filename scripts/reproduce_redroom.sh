@@ -19,6 +19,11 @@ usage() {
     echo "  OUTPUT     Parent output directory"
     echo "  CKPT       FoundationStereo checkpoint"
     echo "  N          Training views: 12, 24, 36 or 58"
+    echo ""
+    echo "Fixed experimental settings:"
+    echo "  Resolution argument: 8"
+    echo "  Training iterations: 7000"
+    echo "  Virtual views:       240"
 }
 
 if [[ $# -ne 5 ]]; then
@@ -31,6 +36,8 @@ SCENE="$2"
 OUTPUT="$3"
 CKPT="$4"
 N="$5"
+
+R=8
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -92,7 +99,9 @@ echo "PosDoF — RedRoom Reproduction"
 echo "========================================"
 echo "Method:          $METHOD"
 echo "Training views:  $N"
+echo "Resolution:      $R"
 echo "Iterations:      7000"
+echo "Virtual views:   240"
 echo "Scene:           $SCENE"
 echo "Output:          $MODEL"
 echo "========================================"
@@ -101,13 +110,13 @@ echo ""
 echo "[1/3] Training"
 
 bash "$ROOT/scripts/train.sh" \
-    "$METHOD" "$SCENE" "$MODEL" "$CKPT" "$N"
+    "$METHOD" "$SCENE" "$MODEL" "$CKPT" "$N" "$R"
 
 echo ""
 echo "[2/3] Rendering"
 
 bash "$ROOT/scripts/render.sh" \
-    "$METHOD" "$SCENE" "$MODEL" "$N"
+    "$METHOD" "$SCENE" "$MODEL" "$N" "$R"
 
 echo ""
 echo "[3/3] Quantitative evaluation"
