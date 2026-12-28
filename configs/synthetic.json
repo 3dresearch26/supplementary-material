@@ -1,0 +1,79 @@
+
+{
+  "experiment": "Synthetic scene reconstruction",
+  "methods": {
+    "posdof": {
+      "implementation": "code/PosDoF"
+    },
+    "coverage": {
+      "implementation": "code/Coverage"
+    }
+  },
+  "scenes": [
+    {
+      "name": "Room",
+      "training_views": 42,
+      "test_views": 6
+    },
+    {
+      "name": "Lounge",
+      "training_views": 42,
+      "test_views": 6
+    },
+    {
+      "name": "Office",
+      "training_views": 42,
+      "test_views": 6
+    },
+    {
+      "name": "Cafe",
+      "training_views": 42,
+      "test_views": 6
+    },
+    {
+      "name": "Gallery",
+      "training_views": 42,
+      "test_views": 6
+    }
+  ],
+  "training": {
+    "iterations": 7000,
+    "test_iterations": [7000],
+    "save_iterations": [7000],
+    "resolution": 1,
+    "eval": true,
+    "total_virtual_num": 240,
+    "foundation_stereo_checkpoint_required": true
+  },
+  "rendering": {
+    "iteration": 7000,
+    "resolution": 1,
+    "eval": true,
+    "render_depth": true
+  },
+  "evaluation": {
+    "protocol": "Fixed held-out views",
+    "metrics": [
+      "PSNR",
+      "SSIM",
+      "LPIPS",
+      "AVGE"
+    ],
+    "representation_statistics": [
+      "Gaussian count",
+      "PLY file size"
+    ]
+  },
+  "data_protocol": {
+    "fixed_test_views": true,
+    "test_views_excluded_from_training": true,
+    "test_views_excluded_from_mvs": true,
+    "test_views_excluded_from_surface_estimation": true
+  },
+  "representation": {
+    "format": "PLY",
+    "output": "point_cloud/iteration_7000/point_cloud.ply",
+    "post_training_pruning": false,
+    "post_training_compression": false
+  }
+}
