@@ -12,6 +12,17 @@ PosDoF restricts the positional degrees of freedom of Gaussian centres using loc
 
 A coverage-aware extension is additionally provided to introduce surface-supported Gaussians in regions that remain insufficiently represented during optimisation.
 
+
+## Artifact Evaluation
+
+Detailed installation, result verification, pretrained
+model evaluation, and experimental reproduction
+instructions are provided in [ARTIFACT.md](ARTIFACT.md).
+
+The original experimental measurements for 70 runs
+are available in [results/](results/).
+
+
 ## Table of Contents
 
 - [Artifact Overview](#artifact-overview)
