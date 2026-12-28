@@ -1,0 +1,42 @@
+
+{
+  "experiment": "DTU sparse-view reconstruction",
+  "dataset": {
+    "name": "DTU",
+    "number_of_scenes": 15,
+    "input_views_per_scene": 3,
+    "independent_held_out_views": false,
+    "data_format": "Prepared scene representation"
+  },
+  "methods": {
+    "posdof": {
+      "implementation": "code/PosDoF"
+    }
+  },
+  "evaluation": {
+    "protocol": "Input-view reconstruction",
+    "evaluation_views_per_scene": 3,
+    "metrics": [
+      "PSNR",
+      "SSIM",
+      "LPIPS",
+      "AVGE"
+    ],
+    "representation_statistics": [
+      "Gaussian count",
+      "PLY file size"
+    ],
+    "novel_view_evaluation": false
+  },
+  "representation": {
+    "format": "PLY",
+    "post_training_pruning": false,
+    "post_training_compression": false
+  },
+  "protocol_notes": [
+    "Each scene is reconstructed using three input views.",
+    "Quantitative image-quality evaluation is performed on the reconstruction input views.",
+    "DTU results are not interpreted as independent novel-view reconstruction performance.",
+    "The prepared scene data should preserve the original experimental camera selection and geometry."
+  ]
+}
