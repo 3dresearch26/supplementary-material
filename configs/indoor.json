@@ -1,0 +1,79 @@
+
+{
+  "experiment": "Indoor scene reconstruction",
+  "methods": {
+    "posdof": {
+      "implementation": "code/PosDoF"
+    },
+    "coverage": {
+      "implementation": "code/Coverage"
+    }
+  },
+  "scenes": [
+    {
+      "name": "RedRoom",
+      "training_views": 58,
+      "test_views": 3
+    },
+    {
+      "name": "GreenRoom",
+      "training_views": 58,
+      "test_views": 3
+    },
+    {
+      "name": "OrangeRoom",
+      "training_views": 58,
+      "test_views": 3
+    },
+    {
+      "name": "YellowRoom",
+      "training_views": 58,
+      "test_views": 3
+    },
+    {
+      "name": "PurpleRoom",
+      "training_views": 57,
+      "test_views": 3
+    }
+  ],
+  "training": {
+    "iterations": 7000,
+    "test_iterations": [7000],
+    "save_iterations": [7000],
+    "resolution": 1,
+    "eval": true,
+    "total_virtual_num": 240,
+    "foundation_stereo_checkpoint_required": true
+  },
+  "rendering": {
+    "iteration": 7000,
+    "resolution": 1,
+    "eval": true,
+    "render_depth": true
+  },
+  "evaluation": {
+    "protocol": "Fixed held-out views",
+    "metrics": [
+      "PSNR",
+      "SSIM",
+      "LPIPS",
+      "AVGE"
+    ],
+    "representation_statistics": [
+      "Gaussian count",
+      "PLY file size"
+    ]
+  },
+  "data_protocol": {
+    "fixed_test_views": true,
+    "test_views_excluded_from_training": true,
+    "test_views_excluded_from_mvs": true,
+    "test_views_excluded_from_surface_estimation": true
+  },
+  "representation": {
+    "format": "PLY",
+    "output": "point_cloud/iteration_7000/point_cloud.ply",
+    "post_training_pruning": false,
+    "post_training_compression": false
+  }
+}
