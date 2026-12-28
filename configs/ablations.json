@@ -1,0 +1,72 @@
+
+{
+  "experiment": "Positional freedom and coverage ablation",
+  "studies": {
+    "positional_freedom": {
+      "objective": "Evaluate the effect of directional constraints on Gaussian centre optimisation.",
+      "variants": [
+        {
+          "name": "Unconstrained",
+          "method": "SparseSurf",
+          "positional_degrees_of_freedom": 3,
+          "constraint": "None",
+          "projector": "I"
+        },
+        {
+          "name": "Normal-only",
+          "method": "PosDoF",
+          "positional_degrees_of_freedom": 1,
+          "constraint": "Local surface normal",
+          "projector": "n * transpose(n)",
+          "implementation": "code/PosDoF"
+        },
+        {
+          "name": "Tangent-only",
+          "positional_degrees_of_freedom": 2,
+          "constraint": "Local tangent plane",
+          "projector": "I - n * transpose(n)"
+        }
+      ]
+    },
+    "coverage": {
+      "objective": "Evaluate additional Gaussian support in under-represented regions.",
+      "variants": [
+        {
+          "name": "PosDoF",
+          "positional_constraint": true,
+          "coverage_aware_insertion": false,
+          "implementation": "code/PosDoF"
+        },
+        {
+          "name": "PosDoF with coverage",
+          "positional_constraint": true,
+          "coverage_aware_insertion": true,
+          "implementation": "code/Coverage"
+        }
+      ],
+      "candidate_selection": {
+        "residual": "Mean absolute RGB reconstruction residual",
+        "coverage_score": "RGB residual * (1 - accumulated opacity)",
+        "threshold": "Q3 + 1.5 * (Q3 - Q1)",
+        "valid_stereo_depth_required": true
+      }
+    }
+  },
+  "evaluation": {
+    "metrics": [
+      "PSNR",
+      "SSIM",
+      "LPIPS",
+      "AVGE"
+    ],
+    "representation_statistics": [
+      "Gaussian count",
+      "PLY file size"
+    ]
+  },
+  "representation": {
+    "format": "PLY",
+    "post_training_pruning": false,
+    "post_training_compression": false
+  }
+}
