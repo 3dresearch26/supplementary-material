@@ -4,13 +4,34 @@
   "studies": {
     "positional_freedom": {
       "objective": "Evaluate the effect of directional constraints on Gaussian centre optimisation.",
+      "scene": "RedRoom",
+      "training_views": 12,
+      "test_views": 3,
+      "training_split": "splits/RedRoom/train_12.txt",
+      "test_split": "splits/RedRoom/test_fixed.txt",
+      "training": {
+        "iterations": 7000,
+        "test_iterations": [7000],
+        "save_iterations": [7000],
+        "resolution": 8,
+        "eval": true,
+        "total_virtual_num": 240,
+        "foundation_stereo_checkpoint_required": true
+      },
+      "rendering": {
+        "iteration": 7000,
+        "resolution": 8,
+        "eval": true,
+        "render_depth": true
+      },
       "variants": [
         {
           "name": "Unconstrained",
           "method": "SparseSurf",
           "positional_degrees_of_freedom": 3,
           "constraint": "None",
-          "projector": "I"
+          "projector": "I",
+          "results_directory": "results/sparse_views"
         },
         {
           "name": "Normal-only",
@@ -18,18 +39,25 @@
           "positional_degrees_of_freedom": 1,
           "constraint": "Local surface normal",
           "projector": "n * transpose(n)",
-          "implementation": "code/PosDoF"
+          "implementation": "code/PosDoF",
+          "results_directory": "results/sparse_views"
         },
         {
           "name": "Tangent-only",
           "positional_degrees_of_freedom": 2,
           "constraint": "Local tangent plane",
-          "projector": "I - n * transpose(n)"
+          "projector": "I - n * transpose(n)",
+          "results_directory": "results/ablations"
         }
       ]
     },
     "coverage": {
       "objective": "Evaluate additional Gaussian support in under-represented regions.",
+      "configurations": [
+        "configs/indoor.json",
+        "configs/synthetic.json",
+        "configs/sparse_views.json"
+      ],
       "variants": [
         {
           "name": "PosDoF",
@@ -53,6 +81,7 @@
     }
   },
   "evaluation": {
+    "protocol": "Fixed held-out views",
     "metrics": [
       "PSNR",
       "SSIM",
@@ -62,10 +91,12 @@
     "representation_statistics": [
       "Gaussian count",
       "PLY file size"
-    ]
+    ],
+    "identical_camera_partitions_across_variants": true
   },
   "representation": {
     "format": "PLY",
+    "output": "point_cloud/iteration_7000/point_cloud.ply",
     "post_training_pruning": false,
     "post_training_compression": false
   }
