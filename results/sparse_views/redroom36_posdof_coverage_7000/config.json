@@ -1,0 +1,18 @@
+{
+  "sh_degree": 3,
+  "source_path": "<PREPARED_SCENE>",
+  "model_path": "<MODEL_DIRECTORY>",
+  "images": "images",
+  "resolution": 8,
+  "white_background": false,
+  "data_device": "cuda",
+  "eval": true,
+  "use_mask": false,
+  "valid_depth_radius": 2.0,
+  "total_virtual_num": 240,
+  "feat_dim": 8,
+  "n_views": 36,
+  "stereo_init_num": -1,
+  "reinit_save_path": "",
+  "foundation_stereo_ckpt": "<FOUNDATION_STEREO_CHECKPOINT>"
+}
