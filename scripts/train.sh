@@ -8,7 +8,7 @@ set -euo pipefail
 
 usage() {
     echo "Usage:"
-    echo "  bash scripts/train.sh METHOD SCENE MODEL CKPT N"
+    echo "  bash scripts/train.sh METHOD SCENE MODEL CKPT N R"
     echo ""
     echo "Methods:"
     echo "  posdof     PosDoF"
@@ -19,9 +19,17 @@ usage() {
     echo "  MODEL      Output model directory"
     echo "  CKPT       FoundationStereo checkpoint"
     echo "  N          Number of training views"
+    echo "  R          Resolution argument"
+    echo ""
+    echo "Original experimental settings:"
+    echo "  Indoor:              R=8"
+    echo "  Synthetic:           R=1"
+    echo "  Sparse-view:         R=8"
+    echo "  Positional ablation: R=8"
+    echo "  DTU:                 Use recorded configuration"
 }
 
-if [[ $# -ne 5 ]]; then
+if [[ $# -ne 6 ]]; then
     usage
     exit 1
 fi
@@ -31,6 +39,7 @@ SCENE="$2"
 MODEL="$3"
 CKPT="$4"
 N="$5"
+R="$6"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -63,6 +72,11 @@ if [[ ! "$N" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 
+if [[ ! "$R" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: Invalid resolution argument: $R"
+    exit 1
+fi
+
 if [[ ! -f "$CODE/train.py" ]]; then
     echo "ERROR: Training implementation not found."
     exit 1
@@ -89,6 +103,7 @@ echo "Method:          $METHOD"
 echo "Scene:           $SCENE"
 echo "Output:          $MODEL"
 echo "Training views:  $N"
+echo "Resolution:      $R"
 echo "Iterations:      7000"
 echo "Virtual views:   240"
 echo "========================================"
@@ -98,7 +113,7 @@ cd "$CODE"
 python -u train.py \
     -s "$SCENE" \
     -m "$MODEL" \
-    -r 1 \
+    -r "$R" \
     --eval \
     --n_views "$N" \
     --iterations 7000 \
