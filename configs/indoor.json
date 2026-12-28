@@ -40,14 +40,14 @@
     "iterations": 7000,
     "test_iterations": [7000],
     "save_iterations": [7000],
-    "resolution": 1,
+    "resolution": 8,
     "eval": true,
     "total_virtual_num": 240,
     "foundation_stereo_checkpoint_required": true
   },
   "rendering": {
     "iteration": 7000,
-    "resolution": 1,
+    "resolution": 8,
     "eval": true,
     "render_depth": true
   },
