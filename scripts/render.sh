@@ -8,7 +8,7 @@ set -euo pipefail
 
 usage() {
     echo "Usage:"
-    echo "  bash scripts/render.sh METHOD SCENE MODEL N"
+    echo "  bash scripts/render.sh METHOD SCENE MODEL N R"
     echo ""
     echo "Methods:"
     echo "  posdof     PosDoF"
@@ -18,9 +18,17 @@ usage() {
     echo "  SCENE      Prepared scene directory"
     echo "  MODEL      Trained model directory"
     echo "  N          Number of training views"
+    echo "  R          Resolution argument"
+    echo ""
+    echo "Experimental settings:"
+    echo "  Indoor:              R=8"
+    echo "  Synthetic:           R=1"
+    echo "  Sparse-view:         R=8"
+    echo "  Positional ablation: R=8"
+    echo "  DTU:                 Use recorded configuration"
 }
 
-if [[ $# -ne 4 ]]; then
+if [[ $# -ne 5 ]]; then
     usage
     exit 1
 fi
@@ -29,6 +37,7 @@ METHOD="$1"
 SCENE="$2"
 MODEL="$3"
 N="$4"
+R="$5"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -61,6 +70,11 @@ if [[ ! "$N" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 
+if [[ ! "$R" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: Invalid resolution argument: $R"
+    exit 1
+fi
+
 if [[ ! -f "$CODE/render.py" ]]; then
     echo "ERROR: Rendering implementation not found."
     exit 1
@@ -84,6 +98,7 @@ echo "Method:          $METHOD"
 echo "Scene:           $SCENE"
 echo "Model:           $MODEL"
 echo "Training views:  $N"
+echo "Resolution:      $R"
 echo "Iteration:       7000"
 echo "========================================"
 
@@ -92,7 +107,7 @@ cd "$CODE"
 python -u render.py \
     -s "$SCENE" \
     -m "$MODEL" \
-    -r 1 \
+    -r "$R" \
     --eval \
     --n_views "$N" \
     --iteration 7000 \
