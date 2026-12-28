@@ -1,117 +1,249 @@
-# PosDoF Supplementary Material
 
-This repository contains the implementation and dataset accompanying the PosDoF submission.
+# PosDoF: Constraining Positional Freedom for Compact 3D Gaussian Splatting from Sparse Views
 
-## Contents
+![Conference](https://img.shields.io/badge/ACM-MMSys%202027-173651)
+![License](https://img.shields.io/badge/License-MIT-00675D)
+![Framework](https://img.shields.io/badge/Framework-PyTorch-EE4C2C)
+![Implementation](https://img.shields.io/badge/Implementation-3D%20Gaussian%20Splatting-10548F)
+![Dataset](https://img.shields.io/badge/Dataset-Available-00675D)
+
+This repository contains the implementation, datasets, and supplementary experimental materials accompanying **PosDoF**, a surface-constrained Gaussian splatting framework for compact scene reconstruction from sparse input views.
+
+PosDoF restricts the positional degrees of freedom of Gaussian centres using local surface geometry obtained from multi-view stereo (MVS). The framework constrains positional optimisation along surface-normal directions while retaining the underlying Gaussian representation, appearance optimisation, and rendering formulation.
+
+A coverage-aware extension is additionally provided to introduce surface-supported Gaussians in regions that remain insufficiently represented during optimisation.
+
+## Table of Contents
+
+- [Artifact Overview](#artifact-overview)
+- [Repository Structure](#repository-structure)
+- [Dataset](#dataset)
+- [PosDoF Implementation](#posdof-implementation)
+- [Coverage-Aware Implementation](#coverage-aware-implementation)
+- [Environment and Dependencies](#environment-and-dependencies)
+- [Scene Preparation](#scene-preparation)
+- [Training](#training)
+- [Rendering](#rendering)
+- [Quantitative Evaluation](#quantitative-evaluation)
+- [Coverage-Aware Reconstruction](#coverage-aware-reconstruction)
+- [Sparse-View Experiments](#sparse-view-experiments)
+- [DTU Evaluation](#dtu-evaluation)
+- [Experimental Protocol](#experimental-protocol)
+- [Experimental Assets](#experimental-assets)
+- [Reproducibility](#reproducibility)
+- [License](#license)
+- [Anonymous Artifact Evaluation](#anonymous-artifact-evaluation)
+
+## Artifact Overview
+
+The artifact is intended to support independent verification and reproduction of the experimental findings reported in the accompanying paper.
+
+Three complementary evaluation pathways are considered.
+
+| Evaluation pathway | Description | GPU required |
+|:---|:---|:---:|
+| Result verification | Inspect original quantitative measurements, Gaussian counts, representation sizes, and reported comparisons. | No |
+| Pretrained model evaluation | Render existing Gaussian representations and independently evaluate reconstruction quality. | Yes, for rendering |
+| Full reproduction | Train and evaluate the proposed framework using the original experimental configurations and camera partitions. | Yes |
+
+The artifact is being prepared to support these pathways through the original implementation, fixed image partitions, prepared scene representations, pretrained models, experimental configurations, and quantitative evaluation outputs.
+
+The implementation and original image dataset are currently available. Additional experimental assets will be included in the finalized artifact release.
+
+## Repository Structure
 
 ```text
-supplementary/
+supplementary-material/
 ├── code/
-│   ├── PosDoF/       # PosDoF implementation
+│   ├── PosDoF/       # Surface-constrained Gaussian optimisation
 │   └── Coverage/     # PosDoF with coverage-aware insertion
-├── examples/
-├── scripts/
+├── examples/         # Supplementary examples
+├── scripts/          # Supporting scripts
 ├── LICENSE
 └── README.md
 ```
 
-The complete image dataset is distributed through the `dataset-v1` GitHub Release as `PosDoF_Dataset.zip`.
+The original image dataset is distributed separately through the [`dataset-v1` GitHub Release](https://github.com/3dresearch26/supplementary-material/releases/tag/dataset-v1).
 
 ## Dataset
 
-The released dataset contains five real scenes and five synthetic scenes with fixed training and test splits.
+The released image dataset contains five real indoor scenes and five synthetic scenes with fixed training and test partitions.
+
+### Download
+
+The complete released image dataset is available at:
+
+**[Download PosDoF_Dataset.zip](https://github.com/3dresearch26/supplementary-material/releases/tag/dataset-v1)**
+
+Download `PosDoF_Dataset.zip` from the release assets and extract it to the desired dataset directory.
+
+### Dataset Organization
 
 ```text
 PosDoF_Dataset/
 ├── Real/
-│   ├── RedRoom/{train,test}
-│   ├── GreenRoom/{train,test}
-│   ├── OrangeRoom/{train,test}
-│   ├── PurpleRoom/{train,test}
-│   └── YellowRoom/{train,test}
+│   ├── RedRoom/
+│   │   ├── train/
+│   │   └── test/
+│   ├── GreenRoom/
+│   │   ├── train/
+│   │   └── test/
+│   ├── OrangeRoom/
+│   │   ├── train/
+│   │   └── test/
+│   ├── PurpleRoom/
+│   │   ├── train/
+│   │   └── test/
+│   └── YellowRoom/
+│       ├── train/
+│       └── test/
 └── Synthetic/
-    ├── Room/{train,test}
-    ├── Lounge/{train,test}
-    ├── Office/{train,test}
-    ├── Cafe/{train,test}
-    └── Gallery/{train,test}
+    ├── Room/
+    │   ├── train/
+    │   └── test/
+    ├── Lounge/
+    │   ├── train/
+    │   └── test/
+    ├── Office/
+    │   ├── train/
+    │   └── test/
+    ├── Cafe/
+    │   ├── train/
+    │   └── test/
+    └── Gallery/
+        ├── train/
+        └── test/
 ```
 
-### Real scenes
+### Real Indoor Scenes
 
-| Scene | Train | Test |
-|---|---:|---:|
-| RedRoom | 58 | 3 |
-| GreenRoom | 58 | 3 |
-| OrangeRoom | 58 | 3 |
-| PurpleRoom | 57 | 3 |
-| YellowRoom | 58 | 3 |
+| Scene | Training images | Test images | Total |
+|:---|---:|---:|---:|
+| RedRoom | 58 | 3 | 61 |
+| GreenRoom | 58 | 3 | 61 |
+| OrangeRoom | 58 | 3 | 61 |
+| PurpleRoom | 57 | 3 | 60 |
+| YellowRoom | 58 | 3 | 61 |
+| **Total** | **289** | **15** | **304** |
 
-Each synthetic scene contains 42 training images and 6 fixed test images.
+### Synthetic Scenes
+
+| Scene | Training images | Test images | Total |
+|:---|---:|---:|---:|
+| Room | 42 | 6 | 48 |
+| Lounge | 42 | 6 | 48 |
+| Office | 42 | 6 | 48 |
+| Cafe | 42 | 6 | 48 |
+| Gallery | 42 | 6 | 48 |
+| **Total** | **210** | **30** | **240** |
+
+The released dataset contains 544 images, comprising 499 training images and 45 fixed test images.
+
+### Training and Test Partitions
 
 The fixed test images are excluded from MVS reconstruction, surface/depth estimation, and Gaussian training. They are reserved exclusively for evaluation.
 
-## PosDoF implementation
+The provided training and test partitions should be preserved when reproducing the experiments. Randomly generating new partitions or incorporating held-out images into reconstruction changes the experimental protocol and may produce results that are not directly comparable with those reported in the paper.
 
-SparseSurf optimises a Gaussian centre as a free three-dimensional parameter. PosDoF associates Gaussian \(i\) with an MVS surface anchor \(a_i\) and unit surface normal \(n_i\), restricting its admissible centre positions to the anchor-normal line
+## PosDoF Implementation
 
-```text
-C_i = { a_i + d n_i | d in R }.
+The PosDoF implementation is provided in [`code/PosDoF/`](code/PosDoF/).
+
+SparseSurf optimises a Gaussian centre as a free three-dimensional parameter. PosDoF associates Gaussian $`i`$ with an MVS surface anchor $`\mathbf{a}_i`$ and a unit surface normal $`\mathbf{n}_i`$, restricting its admissible centre positions to the anchor-normal line:
+
+```math
+\mathcal{C}_i =
+\left\{
+\mathbf{a}_i + d\mathbf{n}_i
+\mid d \in \mathbb{R}
+\right\}.
 ```
 
-The Gaussian centre remains a three-dimensional optimisable parameter. For centre gradient \(g_i\), PosDoF constructs the normal-direction projector
+The Gaussian centre remains a three-dimensional optimisable parameter. For the positional gradient $`\mathbf{g}_i`$, PosDoF constructs the normal-direction projector:
 
-```text
-P_i = n_i n_i^T
+```math
+\mathbf{P}_i =
+\mathbf{n}_i\mathbf{n}_i^{\top}.
 ```
 
-and retains the normal component of the positional gradient:
+The normal component of the positional gradient is retained through:
 
-```text
-g_i <- P_i g_i.
+```math
+\mathbf{g}_i
+\leftarrow
+\mathbf{P}_i\mathbf{g}_i.
 ```
 
-After the optimiser step, the centre is projected back onto its anchor-normal line:
+Following the optimiser step, the Gaussian centre is projected back onto its anchor-normal line:
 
-```text
-x_i <- a_i + P_i (x_i - a_i).
+```math
+\mathbf{x}_i
+\leftarrow
+\mathbf{a}_i +
+\mathbf{P}_i
+\left(\mathbf{x}_i-\mathbf{a}_i\right).
 ```
 
-The positional constraint acts on the Gaussian centre. Scale, rotation, opacity, spherical-harmonic coefficients, rasterisation, and the SparseSurf loss terms retain the underlying SparseSurf formulation.
+The positional constraint acts exclusively on the Gaussian centre. Scale, rotation, opacity, spherical-harmonic coefficients, rasterisation, and the SparseSurf loss terms retain the underlying SparseSurf formulation.
 
 SparseSurf's image-space densification criterion is retained. When densification creates a child Gaussian, its positional handling remains consistent with the surface-constrained representation.
 
-## Coverage-aware implementation
+PosDoF does not introduce a Gaussian-count regularisation term, an additional pruning rule, or a predefined Gaussian population target.
 
-`code/Coverage/` contains the coverage-aware extension. It supplements the existing densification process by introducing surface-supported Gaussians in regions where the current representation provides insufficient coverage.
+## Coverage-Aware Implementation
 
-For pixel \(u\), the mean RGB reconstruction residual is
+The coverage-aware extension is provided in [`code/Coverage/`](code/Coverage/).
 
-```text
-E_rgb(u) = (1/3) sum_c |I_c(u) - I_hat_c(u)|.
+The extension supplements the existing densification process by introducing surface-supported Gaussians in regions where the current representation provides insufficient coverage.
+
+For pixel $`u`$, the mean RGB reconstruction residual is defined as:
+
+```math
+E_{\mathrm{rgb}}(u) =
+\frac{1}{3}
+\sum_{c=1}^{3}
+\left|
+I_c(u)-\widehat{I}_c(u)
+\right|.
 ```
 
-Using the accumulated rendered opacity `alpha(u)`, the coverage-deficit score is
+Using the accumulated rendered opacity $`\alpha(u)`$, the coverage-deficit score is computed as:
 
-```text
-S(u) = E_rgb(u) [1 - alpha(u)].
+```math
+S(u) =
+E_{\mathrm{rgb}}(u)
+\left[1-\alpha(u)\right].
 ```
 
 Candidate selection uses an adaptive interquartile-range threshold:
 
-```text
-tau = Q3 + 1.5 (Q3 - Q1).
+```math
+\tau =
+Q_3 + 1.5\left(Q_3-Q_1\right),
 ```
+
+where $`Q_1`$ and $`Q_3`$ denote the first and third quartiles, respectively.
 
 Pixels with sufficiently high coverage-deficit scores and valid stereo depth are considered as candidates for additional Gaussian support. Candidate geometry is obtained from the available stereo/depth information and transformed into the scene coordinate system before insertion.
 
-The coverage-aware extension and PosDoF address different parts of optimisation. PosDoF constrains positional optimisation of Gaussian centres using local surface geometry, while coverage-aware insertion introduces additional Gaussian support in under-represented image regions.
+The two components address different aspects of reconstruction:
 
-## Environment
+| Component | Function |
+|:---|:---|
+| **PosDoF** | Constrains positional optimisation using local surface geometry. |
+| **Coverage-aware insertion** | Introduces additional Gaussian support in under-represented image regions. |
 
-Each implementation contains its environment specification and required source dependencies.
+The coverage-aware implementation retains the PosDoF positional constraint while extending the Gaussian insertion process.
 
-For PosDoF:
+## Environment and Dependencies
+
+The implementation requires a CUDA-capable GPU for training and rendering.
+
+Each implementation contains its environment specification and associated source dependencies.
+
+### PosDoF Environment
+
+From the repository root:
 
 ```bash
 cd code/PosDoF
@@ -119,27 +251,55 @@ conda env create -f environment.yml
 conda activate sparsesurf_bw
 ```
 
-The coverage-aware implementation is provided under:
+The environment specification should be consulted for the required Python, PyTorch, CUDA-related packages, and other software dependencies.
+
+### Coverage-Aware Environment
+
+The coverage-aware implementation is available under:
 
 ```bash
 cd code/Coverage
 ```
 
-and uses the corresponding environment and dependencies included in that directory.
+Use the corresponding environment specification and dependencies provided in that directory.
 
-The training pipeline requires a FoundationStereo checkpoint. Its location is supplied using:
+### FoundationStereo Checkpoint
+
+The training pipeline requires a FoundationStereo checkpoint.
+
+The checkpoint location is supplied using:
 
 ```text
 --foundation_stereo_ckpt
 ```
 
-## Preparing the released images
+The checkpoint must be obtained separately from the corresponding FoundationStereo distribution and used in accordance with its associated licensing conditions.
 
-The dataset release provides the original fixed training and test image splits. The training code expects a SparseSurf-prepared scene containing the camera registration and geometry required by the SparseSurf pipeline.
+### Environment Considerations
 
-The released `test/` images must **not** be included in COLMAP/MVS reconstruction, surface/depth estimation, or Gaussian training. They are reserved for final evaluation.
+The CUDA toolkit, GPU driver, PyTorch installation, and compiled CUDA extensions must be compatible.
 
-After preparing a scene from the corresponding `train/` images, define:
+The environment and dependency configurations should be preserved when reproducing the experiments. Results obtained using different software versions or hardware configurations may exhibit numerical or execution-time differences.
+
+## Scene Preparation
+
+The released image dataset provides the original fixed training and test partitions.
+
+The training pipeline expects a SparseSurf-prepared scene containing the camera registration and geometric information required by the underlying reconstruction framework.
+
+The original image dataset and the prepared scene representation are distinct experimental assets.
+
+| Asset | Purpose |
+|:---|:---|
+| Original training images | Input photographs for reconstruction. |
+| Fixed test images | Held-out image-quality evaluation. |
+| Camera registration | Camera intrinsics and extrinsics required by the reconstruction pipeline. |
+| MVS geometry | Surface information used during Gaussian initialisation and optimisation. |
+| Surface anchors and normals | Local geometric support for the PosDoF positional constraint. |
+
+The released test images must not be included in MVS reconstruction, surface/depth estimation, or Gaussian training.
+
+After preparing a scene from the corresponding training images, define the following paths:
 
 ```bash
 SCENE=/path/to/prepared_scene
@@ -147,23 +307,53 @@ MODEL=/path/to/output_model
 CKPT=/path/to/foundationstereo_checkpoint
 ```
 
-`SCENE` should point to the prepared SparseSurf scene, `MODEL` specifies the output directory, and `CKPT` points to the FoundationStereo checkpoint.
+The variables have the following meanings:
 
-## Train PosDoF
+| Variable | Description |
+|:---|:---|
+| `SCENE` | Path to the prepared SparseSurf scene. |
+| `MODEL` | Output directory for the trained Gaussian representation. |
+| `CKPT` | Path to the FoundationStereo checkpoint. |
+| `N` | Number of training views used for reconstruction. |
 
-Enter the PosDoF implementation directory:
+Prepared scene assets will be included in the finalized artifact release, subject to the applicable redistribution conditions.
+
+## Training
+
+### Training Configuration
+
+The experiments use a 7,000-iteration training schedule.
+
+| Parameter | Value |
+|:---|:---|
+| Training iterations | 7,000 |
+| Evaluation iteration | 7,000 |
+| Model-saving iteration | 7,000 |
+| Resolution argument | `1` |
+| Total virtual views parameter | `240` |
+| Training-view count | Scene-dependent |
+| Evaluation mode | Enabled |
+
+### PosDoF Training
+
+Enter the PosDoF implementation directory from the repository root:
 
 ```bash
 cd code/PosDoF
 ```
 
-Set the number of training views for the selected scene. For example:
+Define the prepared scene, output directory, FoundationStereo checkpoint, and number of training views.
+
+For example, for the complete RedRoom training partition:
 
 ```bash
+SCENE=/path/to/prepared/RedRoom
+MODEL=/path/to/output/RedRoom_PosDoF
+CKPT=/path/to/foundationstereo_checkpoint
 N=58
 ```
 
-Train using the 7,000-iteration configuration used in the experiments:
+Train the model using:
 
 ```bash
 python -u train.py \
@@ -179,63 +369,140 @@ python -u train.py \
     --foundation_stereo_ckpt "$CKPT"
 ```
 
-Use the following training-view counts:
+### Scene-Specific Training Views
 
-| Scene | `N` |
-|---|---:|
-| RedRoom | 58 |
-| GreenRoom | 58 |
-| OrangeRoom | 58 |
-| PurpleRoom | 57 |
-| YellowRoom | 58 |
-| Room | 42 |
-| Lounge | 42 |
-| Office | 42 |
-| Cafe | 42 |
-| Gallery | 42 |
+| Dataset | Scene | `N` |
+|:---|:---|---:|
+| Real | RedRoom | 58 |
+| Real | GreenRoom | 58 |
+| Real | OrangeRoom | 58 |
+| Real | PurpleRoom | 57 |
+| Real | YellowRoom | 58 |
+| Synthetic | Room | 42 |
+| Synthetic | Lounge | 42 |
+| Synthetic | Office | 42 |
+| Synthetic | Cafe | 42 |
+| Synthetic | Gallery | 42 |
 
-The final Gaussian representation is saved under the model directory, including:
+### Training Output
+
+The final Gaussian representation is saved under the specified model directory:
+
+```text
+MODEL/
+└── point_cloud/
+    └── iteration_7000/
+        └── point_cloud.ply
+```
+
+The final PLY file contains the Gaussian representation used for rendering and representation-size analysis.
+
+The complete model directory should be retained when reproducing the rendering and evaluation experiments, as additional configuration and camera information may be required by the evaluation pipeline.
+
+## Rendering
+
+Render the trained representation using the corresponding prepared scene and model directory:
+
+```bash
+python -u render.py \
+    -s "$SCENE" \
+    -m "$MODEL" \
+    -r 1 \
+    --eval \
+    --n_views "$N" \
+    --iteration 7000 \
+    --render_depth
+```
+
+The rendering configuration and camera partition should remain consistent with those used during training.
+
+The same rendering pipeline is used for the proposed method and the coverage-aware variant.
+
+Pretrained representations, once released, can be evaluated using the corresponding prepared scenes and model configurations without repeating Gaussian training.
+
+## Quantitative Evaluation
+
+After rendering, execute:
+
+```bash
+python metrics.py -m "$MODEL"
+```
+
+The evaluation pipeline reports the following image-quality metrics:
+
+| Metric | Description | Preferred direction |
+|:---|:---|:---:|
+| PSNR | Peak Signal-to-Noise Ratio | Higher |
+| SSIM | Structural Similarity Index | Higher |
+| LPIPS | Learned Perceptual Image Patch Similarity | Lower |
+| AVGE | Average error metric used in the evaluation pipeline | Lower |
+
+The metric implementation provided with the artifact should be used to maintain consistency with the reported experiments.
+
+### Representation Size
+
+Representation compactness is evaluated using the final Gaussian population and the exported PLY representation.
+
+The final representation is obtained from:
 
 ```text
 point_cloud/iteration_7000/point_cloud.ply
 ```
 
-## Render
+For a conventional Gaussian PLY representation, the vertex count corresponds to the number of stored Gaussians.
 
-Render the trained representation using:
+The Gaussian-count reduction relative to a reference method is computed as:
 
-```bash
-python -u render.py \
-    -s "$SCENE" \
-    -m "$MODEL" \
-    -r 1 \
-    --eval \
-    --n_views "$N" \
-    --iteration 7000 \
-    --render_depth
-```
+$$
+R_G =
+100
+\left(
+1-\frac{G_{\mathrm{PosDoF}}}
+{G_{\mathrm{reference}}}
+\right),
+$$
 
-## Evaluate image quality
+where $G_{\mathrm{PosDoF}}$ and $G_{\mathrm{reference}}$ denote the Gaussian counts of PosDoF and the corresponding reference method, respectively.
 
-After rendering, run:
+Similarly, the relative reduction in exported representation size can be computed as:
 
-```bash
-python metrics.py -m "$MODEL"
-```
+$$
+R_B =
+100
+\left(
+1-\frac{B_{\mathrm{PosDoF}}}
+{B_{\mathrm{reference}}}
+\right),
+$$
 
-The evaluation pipeline reports PSNR, SSIM, LPIPS, and AVGE.
+where $B$ denotes the exported representation size in bytes.
 
-## Train the coverage-aware variant
+Gaussian counts and exported file sizes are distinct measurements and should not be used interchangeably when comparing methods with different representation formats.
 
-The coverage-aware variant uses the same prepared scene, fixed camera split, training schedule, and evaluation protocol.
+No post-training pruning or compression is applied when reporting the Gaussian counts of PosDoF.
 
-Enter the Coverage implementation directory:
+## Coverage-Aware Reconstruction
+
+The coverage-aware variant uses the same prepared scene, fixed camera partition, training schedule, and evaluation protocol.
+
+Enter the Coverage implementation directory from the repository root:
 
 ```bash
 cd code/Coverage
 ```
 
-Set `SCENE`, `MODEL`, `CKPT`, and `N` as above, then train:
+Define the experimental paths:
+
+```bash
+SCENE=/path/to/prepared_scene
+MODEL=/path/to/coverage_output_model
+CKPT=/path/to/foundationstereo_checkpoint
+N=58
+```
+
+Set `N` according to the selected scene.
+
+### Training
 
 ```bash
 python -u train.py \
@@ -251,7 +518,7 @@ python -u train.py \
     --foundation_stereo_ckpt "$CKPT"
 ```
 
-Render the resulting model using:
+### Rendering
 
 ```bash
 python -u render.py \
@@ -264,44 +531,175 @@ python -u render.py \
     --render_depth
 ```
 
-Then evaluate:
+### Evaluation
 
 ```bash
 python metrics.py -m "$MODEL"
 ```
 
-## Sparse-view RedRoom experiments
+The coverage-aware variant should be evaluated using the same camera configuration and image-quality evaluation pipeline as the corresponding PosDoF reconstruction.
 
-The RedRoom sparse-view experiments use the following numbers of training views:
+## Sparse-View Experiments
+
+The RedRoom sparse-view experiments evaluate reconstruction under four training-view configurations.
+
+| Configuration | Training views | Fixed test views |
+|:---|---:|---:|
+| RedRoom-12 | 12 | 3 |
+| RedRoom-24 | 24 | 3 |
+| RedRoom-36 | 36 | 3 |
+| RedRoom-58 | 58 | 3 |
+
+The same three fixed RedRoom test images are retained across all four training densities.
+
+The number of training views is specified through:
 
 ```text
-12, 24, 36, 58
+--n_views
 ```
 
-The same three fixed RedRoom test images are retained for every training density. Set the required training-view count using `--n_views`.
+For example, the 12-view configuration uses:
 
-The held-out test images remain excluded from MVS reconstruction and training for every density.
+```bash
+N=12
+```
 
-## Experimental protocol
+The exact training-view selection and corresponding scene-preparation protocol must also be preserved. Setting the number of views alone does not necessarily reproduce the original experimental configuration.
 
-SparseSurf, PosDoF, and the coverage-aware variant are compared using the same camera splits, training schedule, rendering configuration, and evaluation pipeline. Models are trained for 7,000 iterations.
+The held-out test images remain excluded from MVS reconstruction and training at every density.
 
-No post-training pruning or compression is applied when reporting Gaussian counts. PosDoF does not introduce a Gaussian-count loss, an additional pruning rule, or a fixed population target.
+The original camera split files and corresponding experimental configurations will be included in the finalized artifact release.
 
-## DTU evaluation
+## DTU Evaluation
 
-The DTU experiments use the 7,000-iteration PosDoF pipeline. The prepared DTU configuration contains three reconstruction views per scan and does not contain an independent held-out novel-view test set.
+The DTU experiments use the 7,000-iteration PosDoF pipeline.
+
+The prepared DTU configuration contains three reconstruction views per scan and does not contain an independent held-out novel-view test set.
 
 Accordingly, DTU image-quality measurements correspond to reconstruction/input-view quality and should not be interpreted as held-out novel-view results.
 
-## Dataset download
+| Evaluation property | DTU configuration |
+|:---|:---|
+| Reconstruction views | 3 per scan |
+| Training iterations | 7,000 |
+| Independent held-out test views | Not available |
+| Image-quality evaluation | Reconstruction/input-view quality |
 
-The complete dataset is available from the `dataset-v1` release:
+The prepared DTU configurations and associated experimental outputs will be included in the finalized artifact release, subject to the applicable dataset redistribution conditions.
 
-https://github.com/3dresearch26/supplementary-material/releases/tag/dataset-v1
+## Experimental Protocol
 
-Download `PosDoF_Dataset.zip` from the release assets.
+SparseSurf, PosDoF, and the coverage-aware variant are compared using consistent experimental configurations.
 
-## Anonymous review
+The following conditions should be preserved when reproducing the experiments:
 
-This repository is provided as anonymous supplementary material for double-blind peer review.
+- Original training and test camera partitions.
+- Corresponding prepared scene representations.
+- Scene-specific training-view counts.
+- A 7,000-iteration training schedule.
+- Consistent rendering configurations.
+- Consistent image-quality evaluation implementations.
+- Final Gaussian representations without additional post-training pruning or compression.
+
+PosDoF does not introduce a Gaussian-count loss, an additional pruning rule, or a fixed population target.
+
+The reported Gaussian population is obtained from the final trained representation.
+
+For comparisons involving rendering throughput, the hardware, software environment, rendering resolution, and measurement procedure should be considered. Throughput measurements obtained on different hardware are not directly interchangeable.
+
+## Experimental Assets
+
+The artifact distinguishes between lightweight implementation materials and larger experimental assets.
+
+| Component | Availability |
+|:---|:---|
+| PosDoF implementation | Available |
+| Coverage-aware implementation | Available |
+| Environment specifications | Available |
+| Original real-scene image dataset | Available |
+| Original synthetic-scene image dataset | Available |
+| Prepared COLMAP/MVS scenes | Planned for artifact release |
+| Exact sparse-view camera partitions | Planned for artifact release |
+| Pretrained Gaussian representations | Planned for artifact release |
+| Ablation configurations and outputs | Planned for artifact release |
+| Original quantitative measurements | Planned for artifact release |
+| Rendered evaluation images | Planned for artifact release |
+| DTU experimental configurations | Planned for artifact release |
+
+The larger experimental assets will be distributed separately from the source-code repository to avoid unnecessary downloads.
+
+The finalized artifact will provide corresponding asset locations and instructions for selecting individual scenes, methods, and experimental configurations.
+
+## Reproducibility
+
+The artifact is being prepared to support verification at different computational requirements.
+
+### Result Verification
+
+The original quantitative measurements and representation statistics will allow verification of the reported comparisons without repeating GPU-based training.
+
+This pathway is intended to support inspection of the original measurements and verification of the reported aggregate statistics.
+
+### Pretrained Model Evaluation
+
+Pretrained Gaussian representations and corresponding prepared scenes will allow independent rendering and image-quality evaluation without repeating the training process.
+
+The original camera configurations and evaluation implementation should be retained when evaluating these representations.
+
+### Full Experimental Reproduction
+
+The complete training, rendering, and evaluation pipeline can be executed using the original prepared scenes, camera partitions, and experimental configurations.
+
+The principal workflow is:
+
+```text
+Original training images
+          |
+          v
+Camera registration and MVS geometry
+          |
+          v
+Prepared scene representation
+          |
+          v
+Gaussian initialisation
+          |
+          v
+PosDoF positional optimisation
+          |
+          v
+Final Gaussian representation
+          |
+          v
+Rendering and quantitative evaluation
+```
+
+For the coverage-aware variant, coverage-driven Gaussian insertion is additionally performed during optimisation.
+
+### Numerical Consistency
+
+Gaussian splatting optimisation involves GPU-based numerical operations and may exhibit variations across hardware and software configurations.
+
+Reproduction should therefore consider consistency in the experimental protocol, reconstruction quality, representation compactness, and the reported comparative trends rather than assume bitwise-identical outputs across different computing environments.
+
+## License
+
+The source code distributed in this repository is provided under the terms of the [MIT License](LICENSE), except where otherwise specified.
+
+Third-party implementations, dependencies, pretrained checkpoints, and externally sourced datasets remain subject to their respective licensing and redistribution conditions.
+
+The repository license should not be interpreted as superseding the licenses of third-party components.
+
+## Anonymous Artifact Evaluation
+
+This repository is maintained anonymously during the review and artifact preparation process.
+
+Author information, institutional affiliations, and formal citation metadata will be included when de-anonymisation is permitted.
+
+The repository will be updated with the finalized experimental assets, reproduction instructions, and corresponding version information for artifact evaluation.
+
+---
+
+**PosDoF — Constraining Positional Freedom for Compact 3D Gaussian Splatting from Sparse Views**
+
+ACM Multimedia Systems Conference (MMSys 2027)
